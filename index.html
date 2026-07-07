@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="PacketPath — a complete, interactive CCNA 200-301 course that works offline.">
+  <link rel="stylesheet" href="./assets/app.css?v=2">
+  <title>PacketPath — CCNA 200-301</title>
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-button" id="backButton" type="button" aria-label="Back">←</button>
+    <div class="topbar-copy">
+      <span id="topbarEyebrow">PacketPath · CCNA 200-301</span>
+      <strong id="topbarTitle">Your route to certified</strong>
+    </div>
+    <button class="icon-button" id="themeButton" type="button" aria-label="Toggle theme">☼</button>
+    <div class="topbar-progress" aria-hidden="true"><i id="topbarProgress"></i></div>
+  </header>
+
+  <main id="app-main" tabindex="-1">
+    <!-- HOME -->
+    <section id="homeView" class="view" aria-labelledby="homeTitle">
+      <p class="eyebrow">CCNA 200-301 · 30 lessons · 6 exam domains</p>
+      <h1 id="homeTitle">Route yourself<br>to certified.</h1>
+      <p class="lede">Concepts, diagrams, real IOS commands, Packet Tracer labs, quizzes and flashcards — the whole exam blueprint, one lesson at a time.</p>
+      <article class="continue-card">
+        <div>
+          <span class="eyebrow" id="continueEyebrow">Up next</span>
+          <h2 id="continueTitle">Loading…</h2>
+          <p id="continueGoal"></p>
+        </div>
+        <button class="primary-button" id="continueButton" type="button">Start lesson <span>→</span></button>
+      </article>
+      <div class="home-stats" aria-label="Course summary">
+        <div><strong id="lessonsDone">0</strong><span>lessons passed</span></div>
+        <div><strong id="coursePercent">0%</strong><span>course progress</span></div>
+        <div><strong id="cardsDue">0</strong><span>cards due</span></div>
+        <div><strong id="bestExam">—</strong><span>best exam sim</span></div>
+      </div>
+      <div id="domainBars" class="domain-bars" aria-label="Progress by exam domain"></div>
+    </section>
+
+    <!-- COURSE MAP -->
+    <section id="courseView" class="view" hidden aria-labelledby="courseTitle">
+      <p class="eyebrow">Course map</p>
+      <h1 id="courseTitle">The blueprint, in order</h1>
+      <p class="lede">Modules mirror the six official exam domains. Pass each lesson quiz (70%+) to mark it complete.</p>
+      <div id="moduleList"></div>
+    </section>
+
+    <!-- LESSON -->
+    <section id="lessonView" class="view lesson-view" hidden aria-live="polite">
+      <div id="lessonLoading" class="loading-state" role="status" hidden>Loading lesson…</div>
+      <article id="lessonContent"></article>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="cardsView" class="view" hidden aria-labelledby="cardsTitle">
+      <p class="eyebrow" id="cardsMeta">Spaced repetition</p>
+      <h1 id="cardsTitle">Flashcards</h1>
+      <div class="review-scope">
+        <label><input type="radio" name="cardScope" value="due" checked> Due cards</label>
+        <label><input type="radio" name="cardScope" value="all"> All unlocked</label>
+      </div>
+      <div id="reviewEmpty" class="empty-card" hidden><h2>You're caught up.</h2><p>Pass more lessons to unlock their cards, or come back when reviews are due.</p></div>
+      <div id="reviewSession" hidden>
+        <article class="review-card" id="reviewCard" tabindex="0" role="button" aria-label="Reveal answer">
+          <span class="card-status" id="reviewStatus">New</span>
+          <div class="review-face" id="reviewPrompt"></div>
+          <div class="review-answer" id="reviewAnswer" hidden></div>
+        </article>
+        <button class="primary-button" id="revealAnswer" type="button">Show answer <span>→</span></button>
+        <div class="grade-buttons" id="gradeButtons" hidden>
+          <button type="button" data-grade="again">Again<small>today</small></button>
+          <button type="button" data-grade="good">Good<small>normal</small></button>
+          <button type="button" data-grade="easy">Easy<small>long</small></button>
+        </div>
+        <p class="card-stats" id="cardStats"></p>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="practiceView" class="view" hidden aria-labelledby="practiceTitle">
+      <p class="eyebrow">Drill until it's reflex</p>
+      <h1 id="practiceTitle">Practice</h1>
+      <div class="practice-menu">
+        <article class="practice-card">
+          <h2>Subnetting trainer</h2>
+          <p>Infinite generated questions. On the exam you need each one in under 30 seconds.</p>
+          <div class="chip-row" id="subnetModes">
+            <button type="button" data-mode="analyze">Analyze a subnet</button>
+            <button type="button" data-mode="mask">Prefix ↔ mask</button>
+            <button type="button" data-mode="design">Design for N hosts</button>
+            <button type="button" data-mode="member">Same subnet?</button>
+          </div>
+        </article>
+        <article class="practice-card">
+          <h2>Exam simulator</h2>
+          <p>Random questions weighted like the real exam blueprint, with a timer.</p>
+          <div class="chip-row" id="examSizes">
+            <button type="button" data-size="20">Quick · 20 Q</button>
+            <button type="button" data-size="40">Half · 40 Q</button>
+            <button type="button" data-size="60">Full · 60 Q</button>
+          </div>
+        </article>
+      </div>
+      <div id="practiceBody"></div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section id="resourcesView" class="view" hidden aria-labelledby="resourcesTitle">
+      <p class="eyebrow">The short list that actually works</p>
+      <h1 id="resourcesTitle">Best resources</h1>
+      <div id="resourcesBody"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" data-route="home" aria-current="page"><span>⌂</span>Home</button>
+    <button type="button" data-route="course"><span>▦</span>Course</button>
+    <button type="button" data-route="cards"><span>◇</span>Cards</button>
+    <button type="button" data-route="practice"><span>⚡</span>Practice</button>
+    <button type="button" data-route="resources"><span>☰</span>Resources</button>
+  </nav>
+
+  <div class="celebration" id="celebration" hidden>
+    <div class="celebration-card" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+      <div class="celebration-mark">✓</div>
+      <p class="eyebrow">Lesson passed</p>
+      <h2 id="celebrationTitle">One hop closer.</h2>
+      <p id="celebrationCopy"></p>
+      <button class="primary-button" id="celebrationNext" type="button">Next lesson <span>→</span></button>
+      <button class="secondary-button" id="celebrationHome" type="button">Back to course</button>
+    </div>
+  </div>
+
+  <noscript>This course needs JavaScript to load its lessons.</noscript>
+  <script src="./content/index.js"></script>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
