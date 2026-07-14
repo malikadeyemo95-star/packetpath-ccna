@@ -5,6 +5,7 @@ window.CCNA_REGISTER({
     "Compare 2-tier and 3-tier campus designs and spine-leaf data centers",
     "Recognize WAN connectivity options and small-office (SOHO) design",
     "Explain virtualization: hypervisors, VMs and containers",
+    "Explain how a VRF creates separate routing tables on one device",
     "Distinguish cloud service models (IaaS/PaaS/SaaS) and deployment models",
   ],
   sections: [
@@ -89,6 +90,17 @@ window.CCNA_REGISTER({
 </ul>
 <div class="tip">Exam shortcut: "who manages what" decides the service model. Managing the OS yourself → IaaS. Only your code → PaaS. Only your data in someone's app → SaaS.</div>`,
     },
+    {
+      title: "VRF — virtual routers inside one router",
+      html: `
+<p>A <b>VRF</b> (Virtual Routing and Forwarding instance) gives one physical router multiple separate routing tables. Two customers can both use <code>10.0.0.0/8</code> on the same provider router because each route lives in a different VRF and their traffic never mixes.</p>
+<p>Think of VLANs and VRFs as parallel forms of separation: a <b>VLAN</b> creates a separate Layer 2 broadcast domain; a <b>VRF</b> creates a separate Layer 3 routing domain. Interfaces are assigned to a VRF, and route lookups use that VRF's table.</p>
+<pre><span class="p">R1(config)#</span> <span class="k">ip vrf CUSTOMER_A</span>
+<span class="p">R1(config)#</span> <span class="k">interface g0/1</span>
+<span class="p">R1(config-if)#</span> <span class="k">ip vrf forwarding CUSTOMER_A</span>
+<span class="p">R1#</span> <span class="k">show ip route vrf CUSTOMER_A</span></pre>
+<div class="tip">CCNA depth is conceptual: VRF = multiple isolated routing tables on one router. Do not confuse it with a VLAN, which separates Layer 2.</div>`,
+    },
   ],
   lab: {
     title: "Build a collapsed-core campus",
@@ -108,7 +120,7 @@ window.CCNA_REGISTER({
     { q: "A hypervisor that runs directly on server hardware is called:", choices: ["Type 2", "Hosted", "Type 1 / bare-metal", "A container engine"], answer: 2, explain: "Type 1 (ESXi, Hyper-V, KVM) runs on bare metal; Type 2 (VirtualBox) runs atop a normal OS." },
     { q: "What is the key architectural difference between containers and VMs?", choices: ["Containers include a full guest OS", "Containers share the host OS kernel; VMs each run their own OS", "VMs start faster than containers", "Containers require a Type 1 hypervisor"], answer: 1, explain: "Containers package just the app and dependencies over a shared kernel — smaller and faster than full VMs." },
     { q: "Your team rents virtual machines from AWS and manages the operating systems yourselves. Which service model is this?", choices: ["SaaS", "PaaS", "IaaS", "DaaS"], answer: 2, explain: "Renting infrastructure (VMs, networks, storage) while managing the OS and up is Infrastructure as a Service." },
-    { q: "Office 365 email used through a browser is an example of:", choices: ["IaaS", "PaaS", "SaaS", "Private cloud"], answer: 2, explain: "A complete application consumed as a service is Software as a Service." },
+    { q: "What does a VRF provide on a router?", choices: ["Multiple isolated routing tables", "Multiple spanning-tree roots", "One shared MAC table for all tenants", "A container runtime"], answer: 0, explain: "A VRF creates a separate Layer 3 routing domain and routing table on the same physical router." },
   ],
   cards: [
     { f: "3-tier campus layers and their jobs", b: "Access (endpoints plug in) → Distribution (aggregation & policy) → Core (fast backbone)." },
@@ -120,6 +132,6 @@ window.CCNA_REGISTER({
     { f: "Container vs VM", b: "Container: app + dependencies sharing the host kernel — light, fast. VM: full OS per instance on a hypervisor." },
     { f: "IaaS / PaaS / SaaS — one-liners", b: "IaaS: rent VMs, manage OS up (EC2). PaaS: deploy code on a managed platform. SaaS: use a finished app (O365)." },
     { f: "Cloud deployment models", b: "Public, private, hybrid (public+private), community." },
-    { f: "SOHO router", b: "One box combining router, switch, AP and firewall for a small office/home." },
+    { f: "VRF", b: "Virtual Routing and Forwarding: multiple isolated routing tables on one physical router. VLAN separates L2; VRF separates L3." },
   ],
 });

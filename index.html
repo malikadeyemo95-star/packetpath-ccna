@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0f1c">
   <meta name="description" content="PacketPath — a complete, interactive CCNA 200-301 course that works offline.">
-  <link rel="stylesheet" href="./assets/app.css?v=2">
+  <link rel="stylesheet" href="./assets/app.css?v=3">
   <title>PacketPath — CCNA 200-301</title>
 </head>
 <body>
@@ -25,6 +25,21 @@
       <p class="eyebrow">CCNA 200-301 · 30 lessons · 6 exam domains</p>
       <h1 id="homeTitle">Route yourself<br>to certified.</h1>
       <p class="lede">Concepts, diagrams, real IOS commands, Packet Tracer labs, quizzes and flashcards — the whole exam blueprint, one lesson at a time.</p>
+      <article class="jitl-today" id="jitlHomeCard">
+        <div class="jitl-today-head">
+          <div>
+            <span class="eyebrow" id="jitlHomeEyebrow">90-day JITL route</span>
+            <h2 id="jitlHomeTitle">Loading today's plan...</h2>
+          </div>
+          <strong id="jitlHomeProgress">0/90</strong>
+        </div>
+        <p id="jitlHomeFocus"></p>
+        <div class="jitl-home-actions">
+          <button class="primary-button" id="jitlHomeButton" type="button">Open today's plan <span>→</span></button>
+          <button class="secondary-button" id="courseHomeButton" type="button">Course map</button>
+        </div>
+      </article>
+      <p class="section-label">Next PacketPath lesson</p>
       <article class="continue-card">
         <div>
           <span class="eyebrow" id="continueEyebrow">Up next</span>
@@ -40,6 +55,24 @@
         <div><strong id="bestExam">—</strong><span>best exam sim</span></div>
       </div>
       <div id="domainBars" class="domain-bars" aria-label="Progress by exam domain"></div>
+    </section>
+
+    <!-- JITL STUDY PLAN -->
+    <section id="planView" class="view" hidden aria-labelledby="planTitle">
+      <p class="eyebrow">Jeremy's IT Lab + PacketPath</p>
+      <h1 id="planTitle">Your 90-day route</h1>
+      <p class="lede">Watch the matching JITL lesson, learn it here in plain English, do the lab, then lock it in with questions and flashcards.</p>
+      <div class="plan-summary" aria-label="JITL route progress">
+        <div><strong id="planDaysDone">0</strong><span>days complete</span></div>
+        <div><strong id="planPercent">0%</strong><span>route progress</span></div>
+        <div><strong id="planCurrentDay">1</strong><span>current day</span></div>
+      </div>
+      <article class="day-focus" id="dayFocus"></article>
+      <div class="plan-toolbar">
+        <div class="month-tabs" id="monthTabs" role="tablist" aria-label="Study month"></div>
+        <button class="text-button" id="resourcesButton" type="button">Study resources</button>
+      </div>
+      <div id="planDays" class="plan-days"></div>
     </section>
 
     <!-- COURSE MAP -->
@@ -119,10 +152,10 @@
 
   <nav class="bottom-nav" aria-label="Primary navigation">
     <button type="button" data-route="home" aria-current="page"><span>⌂</span>Home</button>
+    <button type="button" data-route="plan"><span>▤</span>JITL plan</button>
     <button type="button" data-route="course"><span>▦</span>Course</button>
     <button type="button" data-route="cards"><span>◇</span>Cards</button>
     <button type="button" data-route="practice"><span>⚡</span>Practice</button>
-    <button type="button" data-route="resources"><span>☰</span>Resources</button>
   </nav>
 
   <div class="celebration" id="celebration" hidden>
@@ -138,6 +171,7 @@
 
   <noscript>This course needs JavaScript to load its lessons.</noscript>
   <script src="./content/index.js"></script>
-  <script src="./assets/app.js" defer></script>
+  <script src="./content/jitl.js"></script>
+  <script src="./assets/app.js?v=3" defer></script>
 </body>
 </html>

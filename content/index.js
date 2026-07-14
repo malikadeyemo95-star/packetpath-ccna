@@ -3,7 +3,7 @@ window.CCNA_MANIFEST = {
   version: 1,
   modules: [
     {
-      num: 1, title: "Network Fundamentals", weight: 20,
+      num: 1, title: "Network Fundamentals", weight: 20, examWeight: 10,
       lessons: [
         { id: "1.1", file: "m1l1.js", title: "Networks, devices & topologies", blurb: "What a network is, and what routers, switches and firewalls actually do", minutes: 25, cards: 10 },
         { id: "1.2", file: "m1l2.js", title: "The OSI model", blurb: "The 7-layer map every exam question secretly relies on", minutes: 25, cards: 10 },
@@ -14,7 +14,7 @@ window.CCNA_MANIFEST = {
       ],
     },
     {
-      num: 2, title: "IP Addressing & Transport", weight: 20,
+      num: 2, title: "IP Addressing & Transport", weight: 20, examWeight: 10,
       lessons: [
         { id: "2.1", file: "m2l1.js", title: "IPv4 addressing", blurb: "Binary, classes, private ranges and address types", minutes: 30, cards: 10 },
         { id: "2.2", file: "m2l2.js", title: "Subnetting I — the method", blurb: "A repeatable 4-step recipe for any subnetting question", minutes: 35, cards: 10 },

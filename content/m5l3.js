@@ -6,8 +6,26 @@ window.CCNA_REGISTER({
     "Describe SNMP components: manager, agent, MIB, traps",
     "Rank the eight syslog severity levels from memory",
     "Compare FTP and TFTP for IOS file operations",
+    "Use CDP and LLDP to discover directly connected neighbors",
   ],
   sections: [
+    {
+      title: "CDP & LLDP — discover the next device",
+      html: `
+<p><b>CDP</b> (Cisco Discovery Protocol) and <b>LLDP</b> (Link Layer Discovery Protocol) advertise a device's identity and capabilities to its <b>directly connected</b> neighbors. Both work at Layer 2, so they can reveal a neighbor even when IP addressing is missing or broken.</p>
+<table>
+<tr><th></th><th>CDP</th><th>LLDP</th></tr>
+<tr><td>Vendor</td><td>Cisco proprietary</td><td>Open IEEE standard</td></tr>
+<tr><td>Default on Cisco IOS</td><td>Usually enabled</td><td>Usually disabled</td></tr>
+<tr><td>Useful output</td><td colspan="2">Device name, local/remote port, platform, capabilities, and management IP</td></tr>
+</table>
+<pre><span class="p">SW1#</span> <span class="k">show cdp neighbors</span>
+<span class="p">SW1#</span> <span class="k">show cdp neighbors detail</span>
+<span class="p">SW1(config)#</span> <span class="k">no cdp run</span>              <span class="c">! disable CDP globally</span>
+<span class="p">SW1(config)#</span> <span class="k">lldp run</span>                 <span class="c">! enable LLDP globally</span>
+<span class="p">SW1#</span> <span class="k">show lldp neighbors detail</span></pre>
+<div class="gotcha">Discovery protocols only report one hop away; they do not map the whole routed network. Disable them on untrusted edge ports because advertisements reveal useful device details.</div>`,
+    },
     {
       title: "NTP — one clock to rule them all",
       html: `
@@ -95,7 +113,7 @@ Clock is synchronized, stratum 4, reference is 216.239.35.0
     { q: "Syslog severity 0 to 7 in order — which is level 5?", choices: ["Warning", "Notification", "Informational", "Error"], answer: 1, explain: "Emergency(0) Alert(1) Critical(2) Error(3) Warning(4) Notification(5) Informational(6) Debugging(7). Link up/down = 5." },
     { q: "'logging trap 3' sends which messages to the syslog server?", choices: ["Level 3 only", "Levels 3–7", "Levels 0–3", "All levels"], answer: 2, explain: "Setting a level includes everything at that severity or more severe — 0 through 3." },
     { q: "Which transfer protocol needs no authentication and runs on UDP 69?", choices: ["FTP", "SFTP", "TFTP", "SCP"], answer: 2, explain: "TFTP: trivial, UDP 69, no login — the quick LAN copy tool." },
-    { q: "The message '%LINEPROTO-5-UPDOWN: Line protocol on Interface G0/1, changed state to down' — what does the 5 indicate?", choices: ["The interface number", "The syslog severity (notification)", "The VLAN", "The facility code"], answer: 1, explain: "Format is %FACILITY-SEVERITY-MNEMONIC; 5 = notification level." },
+    { q: "Which discovery protocol is an open standard suitable for multivendor networks?", choices: ["CDP", "LLDP", "NTP", "SNMP"], answer: 1, explain: "LLDP is the IEEE open standard. CDP is Cisco proprietary; both discover directly connected Layer 2 neighbors." },
   ],
   cards: [
     { f: "NTP port and purpose", b: "UDP 123 — synchronizes device clocks; essential for meaningful logs and certificates." },
@@ -105,7 +123,7 @@ Clock is synchronized, stratum 4, reference is 216.239.35.0
     { f: "Syslog levels 0–7", b: "Emergency, Alert, Critical, Error, Warning, Notification, Informational, Debugging." },
     { f: "Which level are interface up/down messages? Debug output?", b: "Up/down = 5 (notification). Debug = 7." },
     { f: "logging trap N sends…", b: "Severity N and everything more severe (0 through N) to the syslog server." },
-    { f: "Syslog message format", b: "%FACILITY-SEVERITY-MNEMONIC: description — e.g. %LINEPROTO-5-UPDOWN." },
+    { f: "CDP vs LLDP", b: "Both discover directly connected Layer 2 neighbors. CDP is Cisco proprietary; LLDP is the open multivendor standard." },
     { f: "TFTP vs FTP ports", b: "TFTP UDP 69, no auth · FTP TCP 21 control / 20 data, with credentials." },
     { f: "Back up a config to a server", b: "copy running-config tftp: (supply server IP and filename)" },
   ],

@@ -2,7 +2,7 @@ window.CCNA_REGISTER({
   id: "7.2",
   title: "JSON, config management & AI",
   objectives: [
-    "Read and validate JSON data structures on sight",
+    "Read JSON and recognize how XML and YAML represent structured data",
     "Compare Ansible and Terraform at CCNA depth",
     "Explain how AI/ML assist network operations (new v1.1 topic)",
     "Recognize configuration drift and how automation prevents it",
@@ -47,7 +47,24 @@ window.CCNA_REGISTER({
 device: R1
 interfaces:
   - name: GigabitEthernet0/0
-    status: up</pre>`,
+  status: up</pre>`,
+    },
+    {
+      title: "JSON, XML & YAML — same data, different syntax",
+      html: `
+<p>Network APIs and automation files commonly use three structured-data formats. The exam asks you to <b>recognize</b> them and read simple values:</p>
+<table>
+<tr><th>Format</th><th>How to recognize it</th><th>Common network use</th></tr>
+<tr><td><b>JSON</b></td><td>Braces, brackets, quoted keys</td><td>REST API request and response bodies</td></tr>
+<tr><td><b>XML</b></td><td>Opening and closing tags such as <code>&lt;hostname&gt;</code></td><td>NETCONF data and older APIs</td></tr>
+<tr><td><b>YAML</b></td><td>Indentation and <code>key: value</code> lines</td><td>Ansible playbooks and human-edited config</td></tr>
+</table>
+<pre><span class="c">&lt;!-- XML --&gt;</span>
+&lt;device&gt;
+  &lt;hostname&gt;R1&lt;/hostname&gt;
+  &lt;reachable&gt;true&lt;/reachable&gt;
+&lt;/device&gt;</pre>
+<p>They can describe the same nested data. JSON and XML are explicit and machine-friendly; YAML is compact and readable but indentation is meaningful.</p>`,
     },
     {
       title: "AI & machine learning in operations (v1.1's new topic)",
@@ -78,7 +95,7 @@ interfaces:
     { q: "\"mtu\": 1500 versus \"mtu\": \"1500\" — the difference is:", choices: ["None — JSON treats them identically", "The first is a number, the second a string", "The second is invalid", "The first is invalid"], answer: 1, explain: "Quotes make it a string. Both are valid JSON but different data types — a favorite trick question." },
     { q: "Ansible is best described as:", choices: ["An agent-based compiler", "An agentless automation tool using YAML playbooks over SSH/APIs", "A hypervisor", "A routing protocol"], answer: 1, explain: "Ansible pushes configuration from playbooks with no agent on the managed device." },
     { q: "The problem where device configurations gradually diverge from the standard is called:", choices: ["Route flapping", "Configuration drift", "Split-brain", "Convergence"], answer: 1, explain: "Config drift — the core disease that declarative config management plus version control cures." },
-    { q: "Storing network configuration definitions in Git primarily provides:", choices: ["Faster forwarding", "Version history, peer review and rollback", "Encryption of device traffic", "Larger MTUs"], answer: 1, explain: "Infrastructure as code: every change tracked, reviewable and reversible." },
+    { q: "Which data format is identified by paired tags such as &lt;hostname&gt;R1&lt;/hostname&gt;?", choices: ["JSON", "XML", "YAML", "CSV"], answer: 1, explain: "XML encloses values in opening and closing tags. JSON uses braces/brackets; YAML relies on indentation and key: value lines." },
     { q: "An ML system flags 'unusual' traffic patterns without ever being shown labeled attack examples. This is:", choices: ["Supervised learning", "Unsupervised learning", "Generative AI", "A REST API"], answer: 1, explain: "Learning structure/anomalies from unlabeled data = unsupervised. Labeled training = supervised." },
     { q: "An assistant in a network dashboard drafts a VLAN configuration from a plain-English request. This is an example of:", choices: ["Predictive analytics", "Generative AI", "Unsupervised learning", "SNMP polling"], answer: 1, explain: "Producing new content (configs, text) from prompts is generative AI — new on the v1.1 blueprint." },
   ],
@@ -89,7 +106,7 @@ interfaces:
     { f: "Ansible — three facts", b: "Agentless (SSH/API push) · playbooks in YAML · great for configuring existing devices." },
     { f: "Terraform — two facts", b: "Declarative infrastructure-as-code (HCL); sweet spot is provisioning cloud/VM infrastructure." },
     { f: "Configuration drift", b: "Hand-managed configs diverging over time — cured by desired-state automation + version control." },
-    { f: "Why Git for network configs?", b: "History, review, rollback — infrastructure as code." },
+    { f: "Recognize JSON / XML / YAML", b: "JSON: braces and quoted keys · XML: paired tags · YAML: indentation and key: value lines." },
     { f: "Supervised vs unsupervised ML", b: "Supervised: learns from labeled examples. Unsupervised: finds patterns/anomalies in unlabeled data." },
     { f: "Predictive analytics vs generative AI", b: "Predictive: forecasts issues from telemetry trends. Generative: creates content (configs, explanations) from prompts." },
     { f: "YAML", b: "Indentation-based data format, human-friendly; the language of Ansible playbooks." },

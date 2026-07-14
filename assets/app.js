@@ -3,6 +3,7 @@
   "use strict";
 
   const MANIFEST = window.CCNA_MANIFEST;
+  const JITL_PLAN = window.CCNA_JITL_PLAN;
   const LESSONS = {}; // id -> full lesson content (lazy loaded)
   const STORE_KEY = "ccna_progress_v1";
   const PASS_MARK = 0.7;
@@ -12,11 +13,23 @@
   /* ---------- state ---------- */
   let state = load();
   function load() {
+    const base = { done: {}, cards: {}, exams: [], theme: "dark", subnetScore: { right: 0, total: 0 }, jitlDone: {} };
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        return {
+          ...base,
+          ...saved,
+          done: saved.done || {},
+          cards: saved.cards || {},
+          exams: saved.exams || [],
+          subnetScore: saved.subnetScore || base.subnetScore,
+          jitlDone: saved.jitlDone || {},
+        };
+      }
     } catch (e) { /* fall through */ }
-    return { done: {}, cards: {}, exams: [], theme: "dark", subnetScore: { right: 0, total: 0 } };
+    return base;
   }
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
 
@@ -39,6 +52,7 @@
     MANIFEST.modules.forEach((m) => m.lessons.forEach((l) => out.push({ ...l, module: m })));
     return out;
   }
+  function lessonMeta(id) { return allLessonMeta().find((l) => l.id === id); }
   function nextLesson() {
     const metas = allLessonMeta();
     return metas.find((l) => !state.done[l.id]) || metas[metas.length - 1];
@@ -59,7 +73,7 @@
   }
 
   /* ---------- router ---------- */
-  const views = ["home", "course", "lesson", "cards", "practice", "resources"];
+  const views = ["home", "plan", "course", "lesson", "cards", "practice", "resources"];
   let current = "home";
   let historyStack = [];
   function show(route, opts, pushHistory) {
@@ -72,11 +86,12 @@
     });
     window.scrollTo({ top: 0 });
     const titles = {
-      home: "Your route to certified", course: "Course map", cards: "Flashcards",
+      home: "Your route to certified", plan: "90-day JITL route", course: "Course map", cards: "Flashcards",
       practice: "Practice drills", resources: "Best resources", lesson: opts && opts.title || "Lesson",
     };
     $("#topbarTitle").textContent = titles[route] || "PacketPath";
     if (route === "home") renderHome();
+    if (route === "plan") renderPlan();
     if (route === "course") renderCourse();
     if (route === "cards") renderCards();
     if (route === "practice") renderPracticeHome();
@@ -110,6 +125,16 @@
     $("#bestExam").textContent = best == null ? "—" : best + "%";
     $("#topbarProgress").style.width = pct + "%";
 
+    const jitlDone = JITL_PLAN.days.filter((d) => state.jitlDone[d.day]).length;
+    const jitlNext = nextJitlDay();
+    $("#jitlHomeEyebrow").textContent = jitlDone === JITL_PLAN.days.length ? "90-day JITL route complete" : "Day " + jitlNext.day + " · Month " + jitlNext.month;
+    $("#jitlHomeTitle").textContent = jitlNext.title;
+    $("#jitlHomeFocus").textContent = jitlNext.focus;
+    $("#jitlHomeProgress").textContent = jitlDone + "/" + JITL_PLAN.days.length;
+    $("#jitlHomeButton").textContent = jitlDone ? "Continue JITL plan →" : "Start JITL plan →";
+    $("#jitlHomeButton").onclick = () => openPlanDay(jitlNext.day);
+    $("#courseHomeButton").onclick = () => show("course");
+
     const nxt = nextLesson();
     const started = doneCount > 0;
     $("#continueEyebrow").textContent = "Module " + nxt.module.num + " · " + nxt.module.title;
@@ -123,11 +148,154 @@
     MANIFEST.modules.forEach((m) => {
       const total = m.lessons.length;
       const done = m.lessons.filter((l) => state.done[l.id]).length;
+      const examLabel = m.num <= 2 ? "shared 20% domain" : m.weight + "% of exam";
       const bar = el("div", "domain-bar",
-        "<header><b>" + esc(m.num + ". " + m.title) + "</b><span>" + m.weight + "% of exam · " + done + "/" + total + "</span></header>" +
+        "<header><b>" + esc(m.num + ". " + m.title) + "</b><span>" + examLabel + " · " + done + "/" + total + "</span></header>" +
         '<div class="track"><i style="width:' + Math.round((done / total) * 100) + '%"></i></div>');
       bars.appendChild(bar);
     });
+  }
+
+  /* ---------- JITL 90-day route ---------- */
+  let activePlanMonth = null;
+  let activePlanDay = null;
+
+  function nextJitlDay() {
+    return JITL_PLAN.days.find((day) => !state.jitlDone[day.day]) || JITL_PLAN.days[JITL_PLAN.days.length - 1];
+  }
+
+  function openPlanDay(dayNumber) {
+    const day = JITL_PLAN.days.find((item) => item.day === dayNumber) || nextJitlDay();
+    activePlanMonth = day.month;
+    activePlanDay = day.day;
+    show("plan");
+  }
+
+  function renderPlan() {
+    const completed = JITL_PLAN.days.filter((d) => state.jitlDone[d.day]).length;
+    const pct = Math.round((completed / JITL_PLAN.days.length) * 100);
+    const next = nextJitlDay();
+    if (!JITL_PLAN.days.some((d) => d.day === activePlanDay && d.month === activePlanMonth)) {
+      activePlanDay = next.day;
+      activePlanMonth = next.month;
+    }
+
+    $("#planDaysDone").textContent = completed;
+    $("#planPercent").textContent = pct + "%";
+    $("#planCurrentDay").textContent = next.day;
+    $("#topbarProgress").style.width = pct + "%";
+
+    const tabs = $("#monthTabs");
+    tabs.innerHTML = "";
+    JITL_PLAN.phases.forEach((phase) => {
+      const button = el("button", activePlanMonth === phase.month ? "active" : "", "Month " + phase.month);
+      button.type = "button";
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", String(activePlanMonth === phase.month));
+      button.onclick = () => {
+        activePlanMonth = phase.month;
+        const firstOpen = JITL_PLAN.days.find((d) => d.month === phase.month && !state.jitlDone[d.day]);
+        activePlanDay = (firstOpen || JITL_PLAN.days.find((d) => d.month === phase.month)).day;
+        renderPlan();
+      };
+      tabs.appendChild(button);
+    });
+
+    renderDayFocus();
+    const list = $("#planDays");
+    list.innerHTML = "";
+    const phase = JITL_PLAN.phases.find((p) => p.month === activePlanMonth);
+    list.appendChild(el("div", "phase-heading", "<span class='eyebrow'>Days " + phase.days + "</span><h2>" + esc(phase.title) + "</h2><p>" + esc(phase.goal) + "</p>"));
+    JITL_PLAN.days.filter((day) => day.month === activePlanMonth).forEach((day) => {
+      const done = Boolean(state.jitlDone[day.day]);
+      const row = el("button", "plan-day-row" + (done ? " done" : "") + (day.day === activePlanDay ? " current" : ""));
+      row.type = "button";
+      row.innerHTML =
+        "<span class='plan-day-number'>" + (done ? "✓" : day.day) + "</span>" +
+        "<span class='plan-day-copy'><b>" + esc(day.title) + "</b><small>" + esc(day.focus) + "</small></span>" +
+        "<span class='plan-day-type'>" + esc(dayTypeLabel(day.type)) + "</span>";
+      row.onclick = () => {
+        activePlanDay = day.day;
+        renderPlan();
+        $("#dayFocus").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      list.appendChild(row);
+    });
+  }
+
+  function dayTypeLabel(type) {
+    if (type === "learn") return "Learn";
+    if (type === "lab") return "Lab";
+    if (type === "subnet") return "Drill";
+    if (type === "cards") return "Recall";
+    if (type.indexOf("exam") === 0) return "Exam";
+    if (type === "readiness") return "Check";
+    return "Review";
+  }
+
+  function renderDayFocus() {
+    const day = JITL_PLAN.days.find((item) => item.day === activePlanDay) || nextJitlDay();
+    const box = $("#dayFocus");
+    const done = Boolean(state.jitlDone[day.day]);
+    const lessonNames = day.lessonIds.map((id) => lessonMeta(id)).filter(Boolean).map((meta) => meta.title);
+    const videoUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent("Jeremy's IT Lab CCNA " + day.title);
+    box.innerHTML =
+      "<div class='day-focus-head'><div><span class='eyebrow'>Day " + day.day + " · " + esc(dayTypeLabel(day.type)) + "</span><h2>" + esc(day.title) + "</h2></div><span class='day-state " + (done ? "done" : "") + "'>" + (done ? "Complete" : "In progress") + "</span></div>" +
+      "<p class='day-goal'>" + esc(day.focus) + "</p>" +
+      "<ol class='day-checklist'>" +
+        "<li><span>1</span><div><b>Watch the JITL lesson</b><small>Use Jeremy's lesson for the full teaching and demonstrations.</small></div></li>" +
+        "<li><span>2</span><div><b>Learn it in PacketPath</b><small>" + (lessonNames.length ? esc(lessonNames.join(" + ")) : "Use the linked review tool for today's work.") + "</small></div></li>" +
+        "<li><span>3</span><div><b>Finish the practical work</b><small>Do the lab or drill, then answer questions without notes.</small></div></li>" +
+      "</ol>" +
+      "<div class='day-actions'><a class='secondary-button' href='" + videoUrl + "' target='_blank' rel='noopener'>Watch JITL ↗</a></div>";
+
+    const actions = $(".day-actions", box);
+    actions.appendChild(buildDayAction(day));
+    const complete = el("button", done ? "complete-button done" : "complete-button", done ? "✓ Day complete" : "Mark day complete");
+    complete.type = "button";
+    complete.onclick = () => {
+      if (done) delete state.jitlDone[day.day];
+      else state.jitlDone[day.day] = Date.now();
+      save();
+      if (!done) {
+        const next = nextJitlDay();
+        activePlanDay = next.day;
+        activePlanMonth = next.month;
+      }
+      renderPlan();
+    };
+    actions.appendChild(complete);
+  }
+
+  function buildDayAction(day) {
+    const button = el("button", "primary-button", "Open PacketPath →");
+    button.type = "button";
+    button.onclick = () => {
+      if (day.type === "subnet") {
+        show("practice");
+        subnetMode = day.day === 18 ? "design" : "analyze";
+        renderSubnetDrill();
+        return;
+      }
+      if (day.type === "cards" || (day.type === "review" && !day.lessonIds.length)) {
+        show("cards");
+        return;
+      }
+      if (day.type.indexOf("exam") === 0 || day.type === "readiness") {
+        show("practice");
+        const size = day.type === "exam60" ? 60 : day.type === "exam40" ? 40 : 20;
+        startExam(size);
+        return;
+      }
+      const meta = lessonMeta(day.lessonIds[0]);
+      if (meta) openLesson(meta);
+      else show("course");
+    };
+    if (day.type === "subnet") button.textContent = "Start subnet drill →";
+    else if (day.type === "cards" || (day.type === "review" && !day.lessonIds.length)) button.textContent = "Review flashcards →";
+    else if (day.type.indexOf("exam") === 0 || day.type === "readiness") button.textContent = "Start practice exam →";
+    else if (day.type === "lab") button.textContent = "Open lab lesson →";
+    return button;
   }
 
   /* ---------- course map ---------- */
@@ -137,8 +305,9 @@
     MANIFEST.modules.forEach((m) => {
       const block = el("div", "module-block");
       const done = m.lessons.filter((l) => state.done[l.id]).length;
+      const domainLabel = m.num <= 2 ? "Network Fundamentals domain · 20%" : "Exam domain · " + m.weight + "%";
       block.appendChild(el("div", "module-head",
-        "<div><span class='module-weight'>Domain · " + m.weight + "% of exam</span><h2>" + esc(m.num + ". " + m.title) + "</h2></div>" +
+        "<div><span class='module-weight'>" + domainLabel + "</span><h2>" + esc(m.num + ". " + m.title) + "</h2></div>" +
         "<span>" + done + "/" + m.lessons.length + " passed</span>"));
       m.lessons.forEach((l, idx) => {
         const rec = state.done[l.id];
@@ -469,7 +638,7 @@
         m.lessons.forEach((l) => {
           (LESSONS[l.id].quiz || []).forEach((q) => qs.push({ ...q, module: m.num, mTitle: m.title }));
         });
-        pool.push({ weight: m.weight, qs: shuffle(qs) });
+        pool.push({ weight: m.examWeight || m.weight, qs: shuffle(qs) });
       });
       const totalW = pool.reduce((a, p) => a + p.weight, 0);
       let questions = [];
@@ -569,6 +738,7 @@
     $("#themeButton").textContent = state.theme === "dark" ? "☼" : "☾";
   }
   $("#themeButton").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; save(); applyTheme(); };
+  $("#resourcesButton").onclick = () => show("resources");
   $("#backButton").onclick = () => {
     if (examTimer) clearInterval(examTimer);
     const prev = historyStack.pop() || "home";
